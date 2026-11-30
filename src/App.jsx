@@ -1,24 +1,22 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { lazy, Suspense } from 'react'
 import './App.css'
-import { Route, Routes, Link }  from 'react-router-dom';
-import axios from 'axios';
+import { Route, Routes, Link } from 'react-router-dom'
 import Home from './pages/Home'
-import PokeDetails from './pages/PokeDetails'
+
+const PokeDetails = lazy(() => import('./pages/PokeDetails'))
 
 function App() {
-
   return (
     <>
       <nav>
         <Link to="/">Home</Link>
       </nav>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/poke/:id" element={<PokeDetails />} />
-      </Routes>
+      <Suspense fallback={<p className="status">Chargement...</p>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/poke/:id" element={<PokeDetails />} />
+        </Routes>
+      </Suspense>
     </>
   )
 }
