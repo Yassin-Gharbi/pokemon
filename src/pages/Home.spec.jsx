@@ -3,12 +3,6 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import api from '../services/api'
 import Home from './Home'
 
-// On remplace l'API par un faux : aucun appel réseau pendant les tests
-jest.mock('../services/api', () => ({
-    __esModule: true,
-    default: { get: jest.fn() },
-}))
-
 const makePokemon = (id, name, type) => ({
     id,
     name,
@@ -40,28 +34,29 @@ const renderHome = () =>
         </MemoryRouter>
     )
 
-beforeEach(() => {
-    api.get.mockImplementation((url) => {
-        // Appel de la liste : /pokemon?limit=3&offset=0
-        if (url.startsWith('/pokemon?')) {
-            return Promise.resolve({ data: list })
-        }
-        // Appel d'un Pokémon : https://pokeapi.co/api/v2/pokemon/1/
-        const id = Number(url.split('/').filter(Boolean).pop())
-        return Promise.resolve({ data: pokemons[id] })
-    })
-})
-
 describe('Home', () => {
+    beforeEach(() => {
+        // On remplace api.get par un faux : aucun appel réseau pendant les tests
+        spyOn(api, 'get').and.callFake((url) => {
+            // Appel de la liste : /pokemon?limit=3&offset=0
+            if (url.startsWith('/pokemon?')) {
+                return Promise.resolve({ data: list })
+            }
+            // Appel d'un Pokémon : https://pokeapi.co/api/v2/pokemon/1/
+            const id = Number(url.split('/').filter(Boolean).pop())
+            return Promise.resolve({ data: pokemons[id] })
+        })
+    })
+
     it('should display the pokemons returned by the API', async () => {
         // Given : l'API renvoie trois Pokémon
         // When : j'ouvre la page d'accueil
         renderHome()
 
         // Then : les trois Pokémon s'affichent
-        expect(await screen.findByText('bulbasaur')).toBeInTheDocument()
-        expect(screen.getByText('ivysaur')).toBeInTheDocument()
-        expect(screen.getByText('venusaur')).toBeInTheDocument()
+        expect(await screen.findByText('bulbasaur')).toBeTruthy()
+        expect(screen.getByText('ivysaur')).toBeTruthy()
+        expect(screen.getByText('venusaur')).toBeTruthy()
     })
 
     it('should open the details page when clicking on "Voir détails"', async () => {
@@ -73,6 +68,6 @@ describe('Home', () => {
         fireEvent.click(screen.getAllByText('Voir détails')[0])
 
         // Then : je suis envoyé vers la page de détail
-        expect(await screen.findByText('Fiche détail')).toBeInTheDocument()
+        expect(await screen.findByText('Fiche détail')).toBeTruthy()
     })
 })

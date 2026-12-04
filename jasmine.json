@@ -1,0 +1,6 @@
+{
+  "spec_dir": ".",
+  "spec_files": ["src/**/*.spec.jsx"],
+  "helpers": ["jasmine.setup.cjs"],
+  "env": { "random": true }
+}
